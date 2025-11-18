@@ -128,18 +128,22 @@ async def async_main():
 
     assistant = MinionAssistant()
 
-    # Setup signal handlers
-    def signal_handler():
-        logger.info("Shutdown signal received")
-        asyncio.create_task(assistant.stop())
+    # Setup signal handlers (Unix only)
+    if sys.platform != "win32":
+        loop = asyncio.get_running_loop()
 
-    loop = asyncio.get_event_loop()
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(sig, signal_handler)
+        def signal_handler():
+            logger.info("Shutdown signal received")
+            asyncio.create_task(assistant.stop())
+
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(sig, signal_handler)
 
     try:
         await assistant.initialize()
         await assistant.start()
+    except KeyboardInterrupt:
+        logger.info("Keyboard interrupt received")
     except Exception as e:
         logger.error("Fatal error", error=str(e))
         sys.exit(1)

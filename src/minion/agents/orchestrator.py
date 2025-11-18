@@ -243,7 +243,7 @@ class AssistantOrchestrator:
         """Run the graph asynchronously."""
         import asyncio
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
 
         # Run the synchronous graph in executor
         result = await loop.run_in_executor(

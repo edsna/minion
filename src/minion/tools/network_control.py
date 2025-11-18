@@ -43,7 +43,7 @@ class NetworkDeviceTool:
             logger.info("Scanning for UPnP devices")
 
             # Discover UPnP devices
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
             discovered = await loop.run_in_executor(
                 None,
                 lambda: upnpclient.discover(timeout=self._settings.upnp_timeout),
@@ -274,7 +274,7 @@ class NetworkDeviceTool:
             import upnpclient
 
             # Find the device
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
             devices = await loop.run_in_executor(
                 None,
                 lambda: upnpclient.discover(timeout=2),

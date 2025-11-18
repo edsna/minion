@@ -41,7 +41,7 @@ class SpeechToText(LoggerMixin):
             from faster_whisper import WhisperModel
 
             # Run in executor to avoid blocking
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
             self._model = await loop.run_in_executor(
                 None,
                 lambda: WhisperModel(
@@ -59,7 +59,7 @@ class SpeechToText(LoggerMixin):
         """Initialize OpenAI whisper model."""
         import whisper
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         self._model = await loop.run_in_executor(
             None,
             lambda: whisper.load_model(
@@ -92,7 +92,7 @@ class SpeechToText(LoggerMixin):
 
         language = language or self.settings.stt_language
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
 
         if self._use_faster_whisper:
             result = await loop.run_in_executor(
@@ -180,13 +180,11 @@ class SpeechToText(LoggerMixin):
 
         # Resample if needed
         if sample_rate != 16000:
-            import librosa
+            from scipy import signal
 
-            audio_data = librosa.resample(
-                audio_data,
-                orig_sr=sample_rate,
-                target_sr=16000,
-            )
+            # Calculate resampling ratio
+            num_samples = int(len(audio_data) * 16000 / sample_rate)
+            audio_data = signal.resample(audio_data, num_samples)
 
         return await self.transcribe(audio_data)
 

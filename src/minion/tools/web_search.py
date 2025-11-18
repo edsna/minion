@@ -38,7 +38,7 @@ class WebSearchTool:
         logger.info("Performing web search", query=query, max_results=max_results)
 
         try:
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
 
             def do_search():
                 with DDGS() as ddgs:
@@ -92,7 +92,7 @@ class WebSearchTool:
         logger.info("Searching news", query=query)
 
         try:
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
 
             def do_search():
                 with DDGS() as ddgs:
@@ -140,7 +140,7 @@ class WebSearchTool:
         logger.info("Getting instant answer", query=query)
 
         try:
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
 
             def do_search():
                 with DDGS() as ddgs:

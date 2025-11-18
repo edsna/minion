@@ -37,7 +37,7 @@ class TextToSpeech(LoggerMixin):
         """Initialize pyttsx3 engine."""
         import pyttsx3
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         self._engine = await loop.run_in_executor(None, pyttsx3.init)
 
         # Configure voice
@@ -93,7 +93,7 @@ class TextToSpeech(LoggerMixin):
         if self._engine is None:
             raise RuntimeError("TTS engine not initialized")
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         await loop.run_in_executor(
             None,
             lambda: self._engine.say(text) or self._engine.runAndWait(),
@@ -117,7 +117,7 @@ class TextToSpeech(LoggerMixin):
             if self._engine is None:
                 raise RuntimeError("TTS engine not initialized")
 
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
             await loop.run_in_executor(
                 None,
                 lambda: self._engine.save_to_file(text, str(output_path)),
