@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  minion:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: minion-assistant
+    restart: unless-stopped
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - TTS_ENGINE=edge-tts
+      - LOG_LEVEL=INFO
+      - DEBUG=false
+    volumes:
+      - minion-data:/home/minion/.minion
+      - ./config:/app/config:ro
+      # Audio device access (Linux)
+      - /dev/snd:/dev/snd
+      # PulseAudio socket (Linux)
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pulse:/run/user/1000/pulse
+      - ~/.config/pulse/cookie:/home/minion/.config/pulse/cookie:ro
+    devices:
+      - /dev/snd
+    group_add:
+      - audio
+    network_mode: host  # Required for network device discovery
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: minion-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+    # Uncomment for GPU support
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Optional: MQTT broker for IoT device control
+  mqtt:
+    image: eclipse-mosquitto:latest
+    container_name: minion-mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - mqtt-data:/mosquitto/data
+      - mqtt-log:/mosquitto/log
+    profiles:
+      - iot
+
+volumes:
+  minion-data:
+  ollama-data:
+  mqtt-data:
+  mqtt-log:

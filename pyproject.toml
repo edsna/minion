@@ -1,0 +1,103 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minion-assistant"
+version = "1.0.0"
+description = "A Python-based voice assistant with wake word detection and multi-agent orchestration"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Minion Team"}
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    # Audio processing
+    "pyaudio>=0.2.13",
+    "numpy>=1.24.0",
+    "sounddevice>=0.4.6",
+    "webrtcvad>=2.0.10",
+
+    # Wake word detection
+    "openwakeword>=0.6.0",
+
+    # Speech-to-text
+    "openai-whisper>=20231117",
+    "faster-whisper>=1.0.0",
+
+    # Text-to-speech
+    "pyttsx3>=2.90",
+    "edge-tts>=6.1.9",
+
+    # LLM and agents
+    "langgraph>=0.2.0",
+    "langchain>=0.3.0",
+    "langchain-community>=0.3.0",
+    "langchain-ollama>=0.2.0",
+    "ollama>=0.3.0",
+
+    # Network discovery and control
+    "upnpclient>=1.0.3",
+    "ssdpy>=0.4.1",
+    "aiohttp>=3.9.0",
+    "zeroconf>=0.131.0",
+
+    # Web search
+    "duckduckgo-search>=6.3.0",
+
+    # Utilities
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.0.0",
+    "structlog>=24.0.0",
+    "asyncio-mqtt>=0.16.0",
+    "httpx>=0.27.0",
+    "soundfile>=0.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.0.0",
+    "black>=24.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+
+[project.scripts]
+minion = "minion.main:main"
+minion-cli = "minion.cli:cli"
+minion-setup = "minion.setup:setup_assistant"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 100
+target-version = ['py310', 'py311', 'py312']
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
